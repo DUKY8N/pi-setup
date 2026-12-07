@@ -2,7 +2,9 @@
 **/settings.json
 **/trust.json
 **/models-store.json
+**/web-search.json
 **/sessions/
+/agent/pi-web-access/
 /pi-acp/
 
 .DS_Store
