@@ -7,6 +7,7 @@ description: 이 기기의 pi 패키지를 기준 목록에 맞춰 설치
 ## 기준 목록
 
 - npm:pi-web-access
+- npm:@narumitw/pi-btw
 
 ## 절차
 
