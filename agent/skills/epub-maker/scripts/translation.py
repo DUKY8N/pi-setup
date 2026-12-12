@@ -4,10 +4,26 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 FENCE = re.compile(r'([ \t]*(?:>[ \t]*)*)(`{3,}|~{3,})(.*)')
 TOKEN = re.compile(r'⟦CODE-\d+⟧')
+# Consume escapes and unmatched runs whole; closing runs must match in length.
+INLINE = re.compile(r'\\[\\`]|(`+)(?!`)(.*?)(?<!`)\1(?!`)|`+', re.DOTALL)
+
+
+def inline_codes(masked):
+    codes = Counter()
+    text = TOKEN.sub('\n\n', masked).replace('\r\n', '\n')
+    for paragraph in re.split(r'\n[ \t]*\n', text):
+        for span in INLINE.finditer(paragraph):
+            if span[2] is not None:
+                value = span[2].replace('\n', ' ')
+                if value.startswith(' ') and value.endswith(' ') and value.strip(' '):
+                    value = value[1:-1]
+                codes[value] += 1
+    return codes
 
 
 def read(path):
@@ -99,6 +115,10 @@ def check(src, dst):
         after, restored = protect(read(target), path)
         if original != restored:
             errors.append(f'{path}: 코드 블록 불일치')
+        expected, actual = inline_codes(before), inline_codes(after)
+        for label, diff in [('누락', expected - actual), ('추가', actual - expected)]:
+            for code, count in diff.items():
+                errors.append(f'{path}: 인라인 코드 {label} {count}회: {code!r}')
         source_body = TOKEN.sub('', before).strip()
         translated_body = TOKEN.sub('', after).strip()
         if source_body and not translated_body:
@@ -107,7 +127,7 @@ def check(src, dst):
             print(f'검토: {path}: 코드 제외 본문 길이 35% 미만', file=sys.stderr)
     if errors:
         raise ValueError('\n'.join(errors))
-    print('OK: 파일 누락·빈 파일·코드 블록 검사')
+    print('OK: 파일 누락·빈 파일·코드 블록·인라인 코드 검사')
 
 
 if __name__ == '__main__':
