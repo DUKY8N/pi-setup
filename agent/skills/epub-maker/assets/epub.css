@@ -1,0 +1,63 @@
+:root { color-scheme: light dark;
+  --code-bg: rgba(110,118,129,.10); --code-border: rgba(110,118,129,.25); --code-fg:#1f2328;
+  --inline-bg: rgba(110,118,129,.14); --label-fg:#59636e;
+  --tk-keyword:#cf222e; --tk-string:#0a3069; --tk-comment:#59636e; --tk-function:#6639ba;
+  --tk-constant:#0550ae; --tk-type:#953800; --tk-variable:#953800; --tk-attr:#0550ae; --tk-op:#1f2328; --image-bg:transparent; }
+@media (prefers-color-scheme: dark) { :root, body { color-scheme:dark; --code-bg: rgba(140,150,165,.14); --code-border: rgba(140,150,165,.30);
+   --code-fg:#e6edf3; --inline-bg: rgba(140,150,165,.20); --label-fg:#9198a1;
+   --tk-keyword:#ff7b72; --tk-string:#a5d6ff; --tk-comment:#9198a1; --tk-function:#d2a8ff;
+   --tk-constant:#79c0ff; --tk-type:#ffa657; --tk-variable:#ffa657; --tk-attr:#79c0ff; --tk-op:#e6edf3; --image-bg:rgba(255,255,255,.94); } }
+body.theme-dark, :root[__ibooks_internal_theme*="Night"] body, :root[__ibooks_internal_theme*="Gray"] body,
+html.epub-night body, html.epub-gray body, html.readium-night-on body { color-scheme:dark; --code-bg: rgba(140,150,165,.14); --code-border: rgba(140,150,165,.30);
+   --code-fg:#e6edf3; --inline-bg: rgba(140,150,165,.20); --label-fg:#9198a1;
+   --tk-keyword:#ff7b72; --tk-string:#a5d6ff; --tk-comment:#9198a1; --tk-function:#d2a8ff;
+   --tk-constant:#79c0ff; --tk-type:#ffa657; --tk-variable:#ffa657; --tk-attr:#79c0ff; --tk-op:#e6edf3; --image-bg:rgba(255,255,255,.94); }
+/* 명시적 라이트 테마가 OS 다크 설정보다 우선 */
+body.theme-light, :root[__ibooks_internal_theme*="White"] body, :root[__ibooks_internal_theme*="Sepia"] body,
+html.epub-white body, html.epub-sepia body { color-scheme: light;
+  --code-bg: rgba(110,118,129,.10); --code-border: rgba(110,118,129,.25); --code-fg:#1f2328;
+  --inline-bg: rgba(110,118,129,.14); --label-fg:#59636e;
+  --tk-keyword:#cf222e; --tk-string:#0a3069; --tk-comment:#59636e; --tk-function:#6639ba;
+  --tk-constant:#0550ae; --tk-type:#953800; --tk-variable:#953800; --tk-attr:#0550ae; --tk-op:#1f2328; --image-bg:transparent; }
+
+body { line-height:1.7; word-break: normal; overflow-wrap: break-word; }  /* 본문 글꼴은 대상 언어에 맞게 */
+body p, body li, body dd, body div { text-indent: 0; }
+code, pre, kbd, samp { font-family: "SF Mono",Menlo,Consolas,"D2Coding","Noto Sans Mono CJK KR",monospace; }
+/* 인라인 코드: :root로 특이성을 올려 리더의 body.theme-dark code를 이김 */
+:root body p code, :root body li code, :root body td code, :root body h2 code, :root body h3 code {
+  font-size:.88em; padding:.08em .3em; border-radius:4px; background: var(--inline-bg);
+  color: inherit; overflow-wrap:anywhere; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+div.sourceCode { margin:.9em 0; overflow:visible !important; background:transparent !important; }
+pre { margin:.9em 0; padding:.7em .9em; border-radius:6px; border:1px solid var(--code-border);
+  background: var(--code-bg) !important; color: var(--code-fg); font-size:.82em; line-height:1.5;
+  text-align:left !important; text-indent:0 !important; white-space:pre-wrap !important;
+  overflow-wrap:anywhere; word-break:break-all; hyphens:none; }
+div.sourceCode pre { margin:0; }
+/* 블록 안 code는 block + 투명: 줄마다 박스 방지 */
+pre > code, body pre code { display:block !important; font-size:1em !important; padding:0 !important;
+  border:0 !important; background:transparent !important; color:inherit; white-space:pre-wrap !important; }
+pre code span { background:transparent !important; font-style:normal; font-weight:normal; }
+pre a[aria-hidden] { display:none; }
+pre code span.kw, pre code span.cf, pre code span.im, pre code span.pp { color: var(--tk-keyword); }
+pre code span.st, pre code span.vs, pre code span.ss, pre code span.ch, pre code span.sc { color: var(--tk-string); }
+pre code span.co, pre code span.do, pre code span.cv, pre code span.an, pre code span.in, pre code span.wa { color: var(--tk-comment); font-style: italic; }
+pre code span.fu, pre code span.bu, pre code span.ex { color: var(--tk-function); }
+pre code span.dv, pre code span.bn, pre code span.fl, pre code span.cn { color: var(--tk-constant); }
+pre code span.dt { color: var(--tk-type); } pre code span.va { color: var(--tk-variable); }
+pre code span.at { color: var(--tk-attr); } pre code span.op, pre code span.ot { color: var(--tk-op); }
+.code-label { display:block; font-size:.78em; font-weight:600; color:var(--label-fg); margin:1em 0 -.55em .2em; }
+
+img { max-width:100%; height:auto; background:var(--image-bg); }
+.callout, .info-box { margin:1em 0; padding:.2em 1em; border-left:.25em solid #498bd6; background:rgba(73,139,214,.10); }
+.callout.tip { border-color:#31996c; background:rgba(49,153,108,.10); }
+.callout.warning, .callout.caution { border-color:#cd9017; background:rgba(205,144,23,.10); }
+.callout.danger { border-color:#d44850; background:rgba(212,72,80,.10); }
+.callout-title { font-weight:bold; }
+table { border-collapse:collapse; }
+th, td { padding:.3em .5em; border:1px solid var(--code-border); }
+math[display="block"] mtd, math[display="block"] mfrac { math-style:normal; }
+
+nav#toc ol { list-style: none; padding-left: 1.1em; margin: .2em 0; }
+nav#toc > ol { padding-left: 0; }
+nav#toc li, nav#toc a { text-align: left !important; text-indent: 0 !important; word-spacing: normal; letter-spacing: normal; }
+nav#toc li { margin: .35em 0; line-height: 1.45; } nav#toc a { text-decoration: none; }
