@@ -15,7 +15,10 @@ def main():
     parser.add_argument('book', type=Path)
     parser.add_argument('--toc-title', help='Expected title for validation')
     parser.add_argument('--mathml', action='store_true')
+    parser.add_argument('--accent', help='Optional cover accent in #RRGGBB format')
     args = parser.parse_args()
+    if args.accent is not None and not re.fullmatch(r'#[0-9a-fA-F]{6}', args.accent):
+        parser.error('--accent: #RRGGBB 형식으로 지정하세요')
     book = args.book.resolve()
     folder = book.parent
     version = subprocess.check_output(['pandoc', '--version'], text=True).splitlines()[0]
@@ -29,6 +32,16 @@ def main():
         '-t', 'epub3', '-o', 'out.epub', '--toc', '--toc-depth=2', '--split-level=2',
         '--css', str(ASSETS / 'epub.css'), f'{highlight}={ASSETS / "nocolor.theme"}',
     ]
+    if args.accent:
+        # Mix with the reader's foreground; older readers keep their default color.
+        accent = folder / 'book-accent.css'
+        accent.write_text(
+            f'h1, h2 {{ color: color-mix(in srgb, currentColor 75%, {args.accent}); }}\n'
+            f'a[href] {{ text-decoration-color: {args.accent}; }}\n'
+            f'.callout, .info-box {{ border-left-color: {args.accent}; }}\n',
+            encoding='utf-8',
+        )
+        command.extend(['--css', str(accent)])
     if (folder / 'cover.png').is_file():
         command.append('--epub-cover-image=cover.png')
     if args.mathml:

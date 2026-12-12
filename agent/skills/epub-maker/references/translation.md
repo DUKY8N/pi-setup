@@ -2,7 +2,7 @@
 
 ## 1. 준비
 
-아래 명령과 상대 경로는 모두 원본 저장소의 `.epub/translation/` 기준입니다. 공식 번역이 없는 문서만 원문 경로 구조대로 `src/`에 복사합니다. `src/`, `work/`, `dst/`는 서로 겹치지 않는 전용 폴더를 씁니다. 원문에 `see section .`, `exercise ,`처럼 참조 번호가 빠져 있으면 원본이나 생성기에서 확인하고 작업 복사본을 수정합니다. 추측하지 않습니다.
+아래 명령과 상대 경로는 모두 작업 폴더 안의 `translation/` 기준입니다. 번역할 본문만 Markdown으로 준비해 `src/`에 둡니다. 기존 문서는 원문 경로 구조를 유지합니다. `src/`, `work/`, `dst/`는 서로 겹치지 않는 전용 폴더를 씁니다. 원문에 `see section .`, `exercise ,`처럼 참조 번호가 빠져 있으면 원본이나 생성기에서 확인하고 작업 복사본을 수정합니다. 추측하지 않습니다.
 
 ```bash
 python3 "$SKILL/scripts/translation.py" prepare src/ work/
