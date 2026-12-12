@@ -14,6 +14,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('book', type=Path)
     parser.add_argument('--toc-title', help='Expected title for validation')
+    parser.add_argument('--toc-depth', type=int, choices=range(1, 7), default=2,
+                        help='Deepest heading level in the table of contents (default: 2)')
+    parser.add_argument('--split-level', type=int, choices=range(1, 7), default=2,
+                        help='Deepest heading level that starts a new XHTML file (default: 2)')
     parser.add_argument('--mathml', action='store_true')
     parser.add_argument('--accent', help='Optional cover accent in #RRGGBB format')
     args = parser.parse_args()
@@ -29,7 +33,8 @@ def main():
     command = [
         'pandoc', '--metadata-file=meta.yaml',
         '-f', 'markdown-smart+fenced_divs+bracketed_spans+pipe_tables',
-        '-t', 'epub3', '-o', 'out.epub', '--toc', '--toc-depth=2', '--split-level=2',
+        '-t', 'epub3', '-o', 'out.epub', '--toc',
+        f'--toc-depth={args.toc_depth}', f'--split-level={args.split_level}',
         '--css', str(ASSETS / 'epub.css'), f'{highlight}={ASSETS / "nocolor.theme"}',
     ]
     if args.accent:
