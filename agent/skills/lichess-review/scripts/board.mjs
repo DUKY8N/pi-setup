@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { exitWithMessage, parseGameLink, fetchGame, hasStandardRules } from "./lichess.mjs";
-import { Chess, opponentOf, piecesOn, findPins, findHangingPieces, changesCausedBy } from "./position.mjs";
+import { Chess, opponentOf, piecesOn, findPins, findHangingPieces, findMatesInOne, changesCausedBy } from "./position.mjs";
 import { SIDE_NAME, pieceLabel, sidedPieceLabel, describeHanging, describePinBriefly } from "./describe.mjs";
 
 const USAGE = "사용법: board.mjs <링크#ply> [가정 수...]";
@@ -171,6 +171,8 @@ if (chess.isGameOver()) {
   print(`종료 국면: ${chess.isCheckmate() ? "체크메이트" : "무승부"}`);
   process.exit(0);
 }
+
+print(`1수 메이트(${SIDE_NAME[chess.turn()]} 차례): ${findMatesInOne(chess).join(", ") || "없음"}`);
 
 const pins = findPins(chess);
 const hangingPieces = findHangingPieces(chess);

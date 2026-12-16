@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { exitWithMessage, parseGameLink, fetchGame, hasStandardRules } from "./lichess.mjs";
-import { Chess, materialBalance, changesCausedBy, unavoidableLoss } from "./position.mjs";
+import { Chess, materialBalance, findMatesInOne, changesCausedBy, unavoidableLoss } from "./position.mjs";
 import { describeHanging, describePinBriefly } from "./describe.mjs";
 
 const DEFAULT_USER = "duky8n";
@@ -23,6 +23,8 @@ const NO_BOARD_CHANGE = "걸린 기물·핀 변화 없음";
 const print = (text = "") => console.log(text);
 const signed = (number) => (number > 0 ? `+${number}` : `${number}`);
 const isCapture = (san) => san.includes("x");
+const isKingMove = (san) => san.startsWith("K") || san.startsWith("O-O");
+const plyCount = (plies) => `${plies}ply=${plies / 2}수`;
 const splitLine = (variation) => (variation || "").split(" ").filter(Boolean);
 
 function formatEval(analysisEntry) {
@@ -110,7 +112,7 @@ function printOverview() {
   print(`- 게임: https://lichess.org/${gameId}/${mySide}`);
   print(`- 백 ${describePlayer("white")} vs 흑 ${describePlayer("black")} / 관점: ${mySide}`);
   print(`- ${game.speed}${timeControl}, ${game.rated ? "rated" : "casual"}, 오프닝: ${game.opening?.name || "?"}`);
-  print(`- 결과: ${game.winner ? `${game.winner} 승` : "무승부"} / 종료: ${game.status} / ${moves.length} ply`);
+  print(`- 결과: ${game.winner ? `${game.winner} 승` : "무승부"} / 종료: ${game.status} / ${plyCount(moves.length)}`);
   if (game.division) {
     print(`- 국면 구분(ply): 중반 시작 ${game.division.middle ?? "-"}, 엔드게임 시작 ${game.division.end ?? "-"}`);
   }
@@ -244,7 +246,7 @@ function boardFactLines(ply, line) {
   const lines = [];
   if (playedChanges) {
     const parts = playedFindings.length ? playedFindings : [NO_BOARD_CHANGE];
-    if (materialIsInformative && actual) parts.push(`실제 진행 ${actual.plies}ply 뒤 기물 ${signed(actual.change)}`);
+    if (materialIsInformative && actual) parts.push(`실제 진행 ${plyCount(actual.plies)} 뒤 기물 ${signed(actual.change)}`);
     lines.push(`  · 둔 수 ${moves[ply]}: ${parts.join(" / ")}`);
   }
   if (recommended) {
@@ -255,7 +257,7 @@ function boardFactLines(ply, line) {
     ];
     if (materialIsInformative) {
       const caveat = isCapture(line.at(-1)) ? "(잡기로 끝나 교환 도중일 수 있음)" : "";
-      parts.push(`추천 수순 끝(${line.length}ply) 기물 ${signed(recommended.materialChange)}${caveat}`);
+      parts.push(`추천 수순 끝(${plyCount(line.length)}) 기물 ${signed(recommended.materialChange)}${caveat}`);
     }
     lines.push(`  · 추천 수 ${line[0]}: ${parts.join(" / ")}`);
   }
@@ -307,12 +309,14 @@ function missedMateAt(ply) {
   const tooDeepToExpect = distance > MISSED_MATE_MAX_DISTANCE;
   const stillMatingJustSlower = hasMateFor(side, after) && distance > 1;
   if (deliveredMate || tooDeepToExpect || stillMatingJustSlower) return null;
-  return `- [${sideWithMeMarked(side)}] ${moveLabel(ply)}: 직전 #${distance} 가능 → 둔 뒤 ${formatEval(after)} ${linkBeforePly(ply)}`;
+  const matingMoves = fenAfterPly ? findMatesInOne(positionBeforePly(ply)) : [];
+  const answer = matingMoves.length ? ` / 메이트 수: ${matingMoves.join(", ")}` : "";
+  return `- [${sideWithMeMarked(side)}] ${moveLabel(ply)}: 직전 #${distance} 가능 → 둔 뒤 ${formatEval(after)} ${linkBeforePly(ply)}${answer}`;
 }
 
 function printMissedMates() {
   const missedMates = analysis.map((_, ply) => (ply === 0 ? null : missedMateAt(ply))).filter(Boolean);
-  print("\n## 놓친 메이트 (lichess가 판정하지 않는 항목)");
+  print("\n## 놓친 메이트 (lichess가 판정하지 않는 항목. '메이트 수'는 확인용이며 리뷰에는 링크만 쓴다)");
   print(missedMates.join("\n") || "- 없음");
 }
 
@@ -352,9 +356,15 @@ function evalSamples() {
   return samples;
 }
 
+function kingMovesOf(side) {
+  const labels = moves.flatMap((san, ply) => (sideOfPly(ply) === side && isKingMove(san) ? [moveLabel(ply)] : []));
+  return labels.join(", ") || "없음";
+}
+
 function printMovesAndEvalTrend() {
   print("\n## 기보와 평가 흐름 (?! 부정확, ? 실수, ?? 블런더)");
   print(`- 기보: ${annotatedMoveText()}`);
+  print(`- 킹 이동(캐슬링 포함): 백 ${kingMovesOf("white")} / 흑 ${kingMovesOf("black")}`);
   print(`- 평가 흐름(백 기준, 흑이 그 수를 둔 뒤): ${evalSamples().join(" / ")}`);
 }
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Chess, findHangingPieces, findPins, changesCausedBy, unavoidableLoss, materialBalance } from "./position.mjs";
+import { Chess, findHangingPieces, findPins, findMatesInOne, changesCausedBy, unavoidableLoss, materialBalance } from "./position.mjs";
 import { pieceLabel } from "./describe.mjs";
 
 const labelsOf = (pieces) => pieces.map(pieceLabel).sort();
@@ -129,6 +129,11 @@ test("수의 변화: 새 위협과 새 핀", () => {
   const changes = changesCausedBy("Re1", new Chess("4k3/8/8/4n3/8/8/8/3R2K1 w - - 0 1"));
   assert.deepEqual(labelsOf(changes.newThreats), ["Ne5"]);
   assert.deepEqual(changes.newPins.map((pin) => pieceLabel(pin.piece)), ["Ne5"]);
+});
+
+test("1수 메이트 (실전 yWoMovnM 27. Qxf4 직후, 14. Bxh6 직후엔 없음)", () => {
+  assert.deepEqual(findMatesInOne(new Chess("r6k/1p3pRb/p4q1P/3r4/B2n1Q2/1P6/P4P2/R1K5 b - - 0 27")), ["Ne2#"]);
+  assert.deepEqual(findMatesInOne(new Chess(REAL_GAME_AFTER_BISHOP_TAKES_H6)), []);
 });
 
 test("기물 점수 차이", () => {

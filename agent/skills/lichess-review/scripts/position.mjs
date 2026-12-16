@@ -26,6 +26,8 @@ export function materialBalance(chess, side) {
   return balance;
 }
 
+export const findMatesInOne = (chess) => chess.moves().filter((san) => san.endsWith("#"));
+
 export function findPins(chess) {
   const pieces = piecesOn(chess);
   return pieces.filter((piece) => !isKing(piece)).flatMap((piece) => pinsOn(piece, chess, pieces));
